@@ -153,7 +153,7 @@ void deliver(Pending& pending, tr_blocklist_update_result const& result)
 
 void finish_request(tr_web::FetchResponse const& response, std::shared_ptr<Pending> const& pending)
 {
-    // already delivered, superseded, or cancelled -- nothing left to do
+    // already delivered or superseded -- nothing left to do
     if (std::empty(pending->waiters)) {
         return;
     }
@@ -250,15 +250,6 @@ void Updater::update(tr_blocklist_update_func on_done)
         };
         options.max_file_size = MaxBlocklistSize;
         mediator_.fetch(std::move(options));
-    });
-}
-
-void Updater::cancel()
-{
-    mediator_.run_in_session_thread([this] {
-        if (auto const pending = latest_.lock()) {
-            pending->waiters.clear();
-        }
     });
 }
 
@@ -382,14 +373,6 @@ void tr_blocklistUpdate(tr_session* session, tr_blocklist_update_func on_done)
     TR_ASSERT(session != nullptr);
     if (auto* const updater = session->blocklist_updater()) {
         updater->update(std::move(on_done));
-    }
-}
-
-void tr_blocklistUpdateCancel(tr_session* session)
-{
-    TR_ASSERT(session != nullptr);
-    if (auto* const updater = session->blocklist_updater()) {
-        updater->cancel();
     }
 }
 

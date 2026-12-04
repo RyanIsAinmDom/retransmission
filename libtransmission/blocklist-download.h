@@ -70,13 +70,9 @@ public:
 
     // Start a one-shot update. `on_done` is invoked exactly once, on the
     // session thread, with the outcome of the update that installs a list: if a
-    // newer update() takes over first, `on_done` waits for that one instead. It
-    // is not invoked at all if cancel() is called first.
+    // newer update() takes over first, `on_done` waits for that one instead.
     // If the Updater is destroyed first, `on_done` gets a DownloadError.
     void update(tr_blocklist_update_func on_done);
-
-    // Abandon the most recent in-flight update: its `on_done` will not fire.
-    void cancel();
 
     // (Re)arm or disarm the periodic auto-update timer to match the current
     // settings (blocklist enabled + URL set + updates enabled). Call from the

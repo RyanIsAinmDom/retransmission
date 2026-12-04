@@ -1097,9 +1097,6 @@ static bool trashDataFile(std::string_view const filename, tr_error* const error
         [BonjourController.defaultController stop];
     }
 
-    //stop any in-flight blocklist download
-    tr_blocklistUpdateCancel(self.fLib);
-
     //stop timers and notification checking
     [NSNotificationCenter.defaultCenter removeObserver:self];
     [NSWorkspace.sharedWorkspace.notificationCenter removeObserver:self];

@@ -392,21 +392,6 @@ TEST(BlocklistUpdater, reportsSaveError)
     EXPECT_EQ(mediator.install_error_, result->message);
 }
 
-TEST(BlocklistUpdater, cancelSuppressesCallback)
-{
-    auto mediator = MockMediator{};
-    auto updater = tr::blocklist::Updater{ mediator };
-
-    auto fired = false;
-    updater.update([&fired](tr_blocklist_update_result const&) { fired = true; });
-    updater.cancel();
-
-    // the response arrives after the cancel; its callback must not fire
-    mediator.respond(200, std::string{ Rules });
-    EXPECT_FALSE(fired);
-    EXPECT_EQ(0, mediator.install_count_);
-}
-
 TEST(BlocklistUpdater, supersededRequestWaitsForTheWinner)
 {
     auto mediator = MockMediator{};
@@ -456,22 +441,6 @@ TEST(BlocklistUpdater, completedUpdateNotRefiredByLaterUpdate)
     EXPECT_EQ(1, first_calls);
 }
 
-TEST(BlocklistUpdater, cancelThenUpdateKeepsCallbackSuppressed)
-{
-    auto mediator = MockMediator{};
-    auto updater = tr::blocklist::Updater{ mediator };
-
-    auto first_calls = 0;
-    updater.update([&first_calls](tr_blocklist_update_result const&) { ++first_calls; });
-    updater.cancel();
-
-    // superseding a cancelled request must not resurrect its callback
-    updater.update([](tr_blocklist_update_result const&) {});
-    mediator.respond(0U, 200, std::string{ Rules });
-    mediator.respond(1U, 200, std::string{ Rules });
-    EXPECT_EQ(0, first_calls);
-}
-
 TEST(BlocklistUpdater, destructionAnswersInFlight)
 {
     auto mediator = MockMediator{};
@@ -493,21 +462,6 @@ TEST(BlocklistUpdater, destructionAnswersInFlight)
     mediator.respond(200, std::string{ Rules });
     EXPECT_EQ(1, calls);
     EXPECT_EQ(0, mediator.install_count_);
-}
-
-TEST(BlocklistUpdater, destructionAfterCancelStaysSilent)
-{
-    auto mediator = MockMediator{};
-
-    auto fired = false;
-    {
-        auto updater = tr::blocklist::Updater{ mediator };
-        updater.update([&fired](tr_blocklist_update_result const&) { fired = true; });
-        updater.cancel();
-    }
-
-    mediator.respond(200, std::string{ Rules });
-    EXPECT_FALSE(fired);
 }
 
 TEST(BlocklistUpdater, armsTimerWhenEnabled)

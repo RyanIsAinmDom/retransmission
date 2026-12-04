@@ -86,7 +86,8 @@
 
 - (void)cancelDownload:(id)sender
 {
-    tr_blocklistUpdateCancel(self.fSessionHandle);
+    // Only the sheet closes: the update still finishes and installs its list,
+    // because other callers, e.g. a web client, may be waiting on it too.
     [self.fProgressBar stopAnimation:self];
 
     [self.fAlert.window.sheetParent endSheet:self.fAlert.window returnCode:NSModalResponseCancel];
